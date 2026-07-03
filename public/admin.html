@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎮 Admin — Lotería Mundialista</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root{--col-y:#FCD116;--col-b:#003893;--col-r:#CE1126;--bg:#F0F2F8;--glass:rgba(255,255,255,0.65);--glass-border:rgba(255,255,255,0.85);--glass-shadow:rgba(0,20,80,0.06);--text:#1a1a2e;--text2:#5a5a7a;--text3:#9a9ab0;--gold:#F5A623;--green:#22C55E;--red:#EF4444}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+        body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 0%,rgba(252,209,22,0.12) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(0,56,147,0.08) 0%,transparent 50%)}
+        .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:14px;padding-bottom:40px}
+        .header{text-align:center;padding:24px 10px 14px}
+        .header h1{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--col-b)}
+        .header .sub{font-size:.7rem;font-weight:700;color:var(--text2);letter-spacing:1px;margin-top:3px}
+        .col-bar{height:4px;border-radius:2px;margin-top:10px;background:linear-gradient(90deg,var(--col-y) 33%,var(--col-b) 33% 66%,var(--col-r) 66%)}
+        .conn-bar{text-align:center;font-size:.65rem;font-weight:700;color:var(--text3);margin:12px 0}
+        .conn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+        .conn-on{background:var(--green);box-shadow:0 0 6px rgba(34,197,94,0.5)}.conn-off{background:var(--red);box-shadow:0 0 6px rgba(239,68,68,0.4)}
+        .glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:20px;box-shadow:0 4px 24px var(--glass-shadow),0 1px 3px rgba(0,0,0,0.04);padding:18px;margin-bottom:14px}
+        .glass-label{font-weight:900;font-size:.62rem;text-transform:uppercase;letter-spacing:1.8px;color:var(--col-b);margin-bottom:12px}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:14px;border:none;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.5px;width:100%}
+        .btn:active{transform:scale(.97)}
+        .btn-gold{background:linear-gradient(135deg,var(--col-y),#e6b800);color:#000;box-shadow:0 4px 18px rgba(252,209,22,0.3)}
+        .btn-blue{background:linear-gradient(135deg,var(--col-b),#0050c0);color:white;box-shadow:0 4px 18px rgba(0,56,147,0.25)}
+        .btn-red{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+        .btn-copy{background:rgba(34,197,94,0.1);color:var(--green);border:1px solid rgba(34,197,94,0.2)}
+        .btn-outline{background:rgba(255,255,255,0.5);color:var(--text2);border:1px solid rgba(0,0,0,0.08)}
+        .btn-sm{padding:10px 16px;font-size:.72rem}
+        .stats{display:flex;gap:8px;margin-bottom:14px}
+        .stat-card{flex:1;text-align:center;padding:14px 6px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:16px;box-shadow:0 2px 12px var(--glass-shadow)}
+        .stat-val{font-size:1.6rem;font-weight:900;color:var(--col-b)}.stat-lbl{font-size:.55rem;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+        .sit-list{max-height:500px;overflow-y:auto}
+        .sit-group{margin-bottom:12px}
+        .sit-group-label{font-size:.6rem;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:var(--col-b);padding:4px 8px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+        .sit-group-icon{font-size:.85rem}
+        .sit-group-count{font-size:.55rem;color:var(--text3);font-weight:700;margin-left:auto}
+        .sit-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:5px;border:2px solid rgba(0,56,147,0.08);background:rgba(255,255,255,0.5);cursor:pointer;transition:all .25s;font-family:inherit}
+        .sit-item:active{transform:scale(.98)}
+        .sit-num{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--col-b),#0050c0);color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;flex-shrink:0}
+        .sit-desc{flex:1;font-size:.78rem;font-weight:600;color:var(--text)}
+        .sit-arrow{font-size:1rem;color:var(--text3);flex-shrink:0}
+        .sit-item.next{border-color:var(--col-y);background:rgba(252,209,22,0.12);box-shadow:0 0 16px rgba(252,209,22,0.15);animation:pulse 2s ease infinite}
+        .sit-item.next .sit-num{background:linear-gradient(135deg,var(--col-y),#e6b800);color:#000}
+        @keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(252,209,22,0.1)}50%{box-shadow:0 0 22px rgba(252,209,22,0.25)}}
+        .sit-item.done{border-color:rgba(239,68,68,0.15);background:rgba(239,68,68,0.04);opacity:.4;cursor:default;pointer-events:none}
+        .sit-item.done .sit-num{background:linear-gradient(135deg,var(--red),#d03030)}
+        .sit-item.done .sit-desc{text-decoration:line-through;color:var(--text3)}
+        .sit-item.locked{opacity:.2;pointer-events:none;border-color:transparent}
+        .sit-item:hover:not(.done):not(.next):not(.locked){border-color:var(--col-b);background:rgba(0,56,147,0.04)}
+        .msg-box{background:rgba(0,56,147,0.04);border:1px solid rgba(0,56,147,0.1);border-radius:14px;padding:16px;white-space:pre-wrap;font-size:.78rem;line-height:1.7;color:var(--text2);max-height:400px;overflow-y:auto;margin-bottom:10px}
+        .p-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;margin-bottom:4px;background:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.6);font-size:.8rem;font-weight:600}
+        .p-item.out{opacity:.35;text-decoration:line-through}
+        .p-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.dot-alive{background:var(--green)}.dot-out{background:var(--red)}
+        .login-screen{text-align:center;padding:60px 20px}
+        .login-screen h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--col-b);margin-bottom:6px}
+        .login-screen p{color:var(--text2);font-size:.82rem;margin-bottom:20px}
+        .login-input{width:100%;max-width:280px;padding:14px 18px;border-radius:14px;border:2px solid rgba(0,56,147,0.15);background:rgba(255,255,255,0.7);font-family:inherit;font-size:1rem;font-weight:700;text-align:center;color:var(--text);outline:none;transition:border-color .2s}
+        .login-input:focus{border-color:var(--col-b)}.login-input::placeholder{color:var(--text3);font-weight:500}
+        .modal-bg{display:none;position:fixed;inset:0;background:rgba(240,242,248,0.85);backdrop-filter:blur(12px);z-index:9999;align-items:center;justify-content:center}
+        .modal-bg.show{display:flex}
+        .modal{background:white;border:1px solid rgba(0,0,0,0.06);border-radius:22px;padding:28px;width:90%;max-width:380px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.08)}
+        .modal h2{font-size:1rem;font-weight:900;margin-bottom:6px}.modal p{color:var(--text2);font-size:.8rem;margin-bottom:18px;line-height:1.5}
+        .modal-btns{display:flex;gap:10px}.modal-btns .btn{flex:1}
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--green);color:white;font-weight:800;padding:12px 24px;border-radius:12px;font-size:.8rem;z-index:999999;opacity:0;transition:opacity .3s;pointer-events:none}.toast.show{opacity:1}
+        .hidden{display:none!important}
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <div style="font-size:1.8rem">🇨🇴 🎮 🇬🇭</div>
+        <h1>Panel de Control</h1>
+        <div class="sub">Lotería Mundialista 2026 — Juez Oficial</div>
+        <div class="col-bar"></div>
+    </div>
+
+    <div class="conn-bar">
+        <span class="conn-dot conn-off" id="connDot"></span>
+        <span id="connText">Conectando...</span>
+        · <span id="connCount">0</span> dispositivos
+    </div>
+
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanel">
+        <div class="stats">
+            <div class="stat-card" style="cursor:pointer" onclick="openPartModal('vivos')"><div class="stat-val" id="aVivos">25</div><div class="stat-lbl">Vivos</div></div>
+            <div class="stat-card" style="cursor:pointer" onclick="openPartModal('eliminados')"><div class="stat-val" id="aElim">0</div><div class="stat-lbl">Eliminados</div></div>
+            <div class="stat-card"><div class="stat-val" id="aSit">0</div><div class="stat-lbl">Situaciones</div></div>
+        </div>
+
+        <div id="initSection" class="glass">
+            <div class="glass-label">🚀 Iniciar Juego</div>
+            <p style="color:var(--text2);font-size:.8rem;margin-bottom:14px">Presiona para activar la Lotería Mundialista. Los participantes conectados lo verán de inmediato.</p>
+            <button class="btn btn-gold" onclick="iniciarJuego()">🎱 INICIAR LOTERÍA MUNDIALISTA</button>
+        </div>
+
+        <div id="scoreSection" class="glass">
+            <div class="glass-label">📊 Marcador del Partido</div>
+            <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+                <div style="flex:1; display:flex; align-items:center; background:rgba(255,255,255,0.5); padding:8px; border-radius:12px; border:1px solid rgba(0,0,0,0.1);">
+                    <span style="font-size:1.2rem; margin-right:8px">🇨🇴</span>
+                    <span style="font-weight:900; flex:1">COL</span>
+                    <input type="number" id="scoreCol" class="input" style="width:50px; text-align:center; padding:6px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); font-weight:900" value="0" min="0">
+                </div>
+                <div style="font-weight:900; color:var(--text3)">-</div>
+                <div style="flex:1; display:flex; align-items:center; background:rgba(255,255,255,0.5); padding:8px; border-radius:12px; border:1px solid rgba(0,0,0,0.1);">
+                    <input type="number" id="scoreGha" class="input" style="width:50px; text-align:center; padding:6px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); font-weight:900" value="0" min="0">
+                    <span style="font-weight:900; flex:1; text-align:right">GHA</span>
+                    <span style="font-size:1.2rem; margin-left:8px">🇬🇭</span>
+                </div>
+                <button class="btn btn-blue" onclick="actualizarMarcador()" style="padding:10px 16px; width:auto; height:100%">Actualizar</button>
+            </div>
+            <p style="color:var(--text2);font-size:.72rem;">Este marcador se mostrará en vivo en la pantalla de todos los participantes.</p>
+        </div>
+
+        <div id="sitSection" class="glass">
+            <div class="glass-label">⚽ Activar Situación</div>
+            <p style="color:var(--text2);font-size:.72rem;margin-bottom:12px">Toca el número cuando la situación ocurra. La <strong>ruleta girará en todos los celulares</strong>.</p>
+            <div class="sit-list" id="sitGrid"></div>
+        </div>
+
+        <div class="glass" style="border-color:rgba(239,68,68,0.15)">
+            <div class="glass-label" style="color:var(--red)">⚠️ Zona de Peligro</div>
+            <button class="btn btn-red" onclick="confirmarReset()">Reiniciar Todo</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="modal">
+    <div class="modal">
+        <h2 id="mTitle"></h2>
+        <p id="mDesc"></p>
+        <div class="modal-btns">
+            <button class="btn btn-sm btn-outline" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btn-sm btn-blue" id="mOk">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="partModal">
+    <div class="modal" style="text-align:left; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 id="partTitle" style="margin:0;font-size:1.1rem;color:var(--col-b)">Participantes</h2>
+            <button onclick="closePartModal()" style="background:none;border:none;font-size:1.2rem;cursor:pointer">❌</button>
+        </div>
+        <div id="partList" style="overflow-y:auto; flex:1;"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast">✅ Copiado al portapapeles</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const SITUACIONES = [
+    {n:1,d:'Primer saque de esquina'},{n:2,d:'Primera falta'},{n:3,d:'Primer fuera de lugar'},
+    {n:4,d:'Primer saque de meta'},{n:5,d:'Primer saque de banda'},{n:6,d:'Primer remate al arco'},
+    {n:7,d:'Primer remate desviado'},{n:8,d:'Segundo saque de esquina'},{n:9,d:'Segunda falta'},
+    {n:10,d:'Segundo fuera de lugar'},{n:11,d:'Segundo saque de meta'},{n:12,d:'Segundo saque de banda'},
+    {n:13,d:'Segundo remate al arco'},{n:14,d:'Segundo remate desviado'},{n:15,d:'Tercer saque de esquina'},
+    {n:16,d:'1er saque de esquina — 2do tiempo'},{n:17,d:'1era falta — 2do tiempo'},
+    {n:18,d:'1er saque de meta — 2do tiempo'},{n:19,d:'1er saque de banda — 2do tiempo'},
+    {n:20,d:'1er remate al arco — 2do tiempo'},{n:21,d:'1er remate desviado — 2do tiempo'},
+    {n:22,d:'1er fuera de lugar — 2do tiempo'},{n:23,d:'2do saque de esquina — 2do tiempo'},
+    {n:24,d:'2da falta — 2do tiempo'},{n:25,d:'2do saque de meta — 2do tiempo'}
+];
+const GEORGE_MSGS = [
+    '🐶 *George dice:* "¡Guau! Eso fue rápido... ¡Ni tiempo de mover la cola!"',
+    '🐶 *George dice:* "Tranquilos, yo tampoco entiendo el fuera de lugar..."',
+    '🐶 *George dice:* "¡Woof! Esto se está poniendo bueno. ¿Alguien tiene snacks?"',
+    '🐶 *George dice:* "Si yo jugara, mordería el balón antes del saque de esquina."',
+    '🐶 *George dice:* "¡Uy! Ahí va otro... Menos mal los perros no apostamos."',
+    '🐶 *George dice:* "Esto está más reñido que pelear por el último hueso."',
+    '🐶 *George dice:* "¡Nervios! Hasta yo estoy meneando la cola."',
+    '🐶 *George dice:* "¿Quién necesita VAR cuando tienes la Balotera Mundialista?"',
+];
+
+let gameState = {active:false,participants:[],eliminations:[],situacionesDone:[]};
+let lastMsg = '';
+let isAdmin = false;
+
+const socket = io();
+
+socket.on('connect', () => {
+    document.getElementById('connDot').className='conn-dot conn-on';
+    document.getElementById('connText').textContent='Conectado';
+});
+socket.on('disconnect', () => {
+    document.getElementById('connDot').className='conn-dot conn-off';
+    document.getElementById('connText').textContent='Reconectando...';
+});
+socket.on('gameState', (state) => {
+    gameState = state;
+    gameState.situacionesDone = (gameState.eliminations||[]).map(e => e.num);
+    updateAdminUI();
+});
+
+
+// GAME
+function iniciarJuego(){
+    socket.emit('startGame');
+    document.getElementById('initSection').style.display='none';
+}
+
+function activarSituacion(num){
+    if(gameState.situacionesDone.includes(num))return;
+    const alive=gameState.participants.filter(p=>p.alive);
+    if(alive.length<=1){alert('¡El juego ya terminó!');return}
+    const sit=SITUACIONES.find(s=>s.n===num);
+    mostrarModal(`⚽ Situación #${num}`,`¿Activar "${sit.d}"?\nLa balotera girará en todos los dispositivos.`,()=>{socket.emit('activateSituation',num);cerrarModal()});
+}
+
+
+// Listen for spin to generate message
+socket.on('spin',(data)=>{
+    const elimNum=gameState.eliminations.length+1;
+    lastMsg=generarMensaje(data,elimNum);
+    setTimeout(()=>showMessage(),500);
+});
+
+socket.on('winner',(data)=>{
+    setTimeout(()=>{
+        lastMsg=generarMensajeCampeon(data.name);
+        showMessage();
+    },9000);
+});
+
+function generarMensaje(data,elimNum){
+    const remaining=data.remaining;
+    let momento='';
+    if(remaining===15)momento='\n\n🏅 *¡TOP 15!*\nLa competencia se intensifica. Solo los más afortunados siguen.\n';
+    else if(remaining===10)momento='\n\n🔟 *¡TOP 10!*\n¡Diez guerreros resisten! La Balotera no perdona.\n';
+    else if(remaining===5)momento='\n\n🔥 *¡TOP 5!*\n¡Solo CINCO sobrevivientes! Cada situación vale oro.\n';
+    else if(remaining===3)momento='\n\n🥉 *¡FINAL A TRES!*\n¡Quedan 3 gladiadores! Dos caerán, uno será leyenda.\n';
+    else if(remaining===2)momento='\n\n🥈 *¡LA GRAN FINAL!*\nDos participantes. Una situación. Un destino.\n';
+    let george='';
+    if([4,8,13,18,22].includes(elimNum)){george='\n\n'+GEORGE_MSGS[Math.floor(Math.random()*GEORGE_MSGS.length)]}
+    const suspense=['🥁 La Balotera gira… gira… y se detiene…','🥁 Los nombres danzan en la ruleta… uno caerá…','🥁 El tambor resuena… la ruleta frena… el destino elige…','🥁 Silencio… la Balotera tiene un nombre…','🥁 Respiren profundo… la suerte ya decidió…'];
+    let msg=`🇨🇴🎱 *LOTERÍA MUNDIALISTA 2026* 🎱🇨🇴\nColombia vs Ghana\n\n`;
+    msg+=`📢 *SITUACIÓN #${data.situacionNum}*\n${data.situacionDesc}\n\n`;
+    msg+=`🎱 La Balotera Mundialista se activa…\n\n`;
+    msg+=`${suspense[Math.floor(Math.random()*suspense.length)]}\n\n`;
+    msg+=`🍀 El eliminado es…\n\n❌ *${data.eliminado.toUpperCase()}* ❌\n\n`;
+    msg+=`📌 Motivo: _${data.situacionDesc}_\n🔥 Quedan *${remaining}* de 25 participantes.`;
+    msg+=momento+george;
+    msg+=`\n\n⚽ La Lotería Mundialista continúa… 🇨🇴`;
+    return msg;
+}
+
+function generarMensajeCampeon(nombre){
+    let msg=`🇨🇴🏆 *LOTERÍA MUNDIALISTA 2026* 🏆🇨🇴\nColombia vs Ghana\n\n`;
+    msg+=`🎙️ *¡¡¡TENEMOS CAMPEÓN!!!*\n\nDespués de 24 eliminaciones…\nDespués de goles, faltas, saques y remates…\nLa Balotera Mundialista ha elegido.\n\n`;
+    msg+=`👑 El *GRAN CAMPEÓN* de la primera edición es:\n\n🏆🎊 *${nombre.toUpperCase()}* 🎊🏆\n\n`;
+    msg+=`🐶 *George dice:* "¡GUAU GUAU GUAU! ¡Sabía que iba a ganar! Bueno… no sabía, ¡pero estoy feliz!"\n\n`;
+    msg+=`🍀 Gracias a todos por participar.\nLa suerte fue la única protagonista.\n\n`;
+    msg+=`⚽🇨🇴 ¡Viva Colombia y viva la Lotería Mundialista! 🇨🇴⚽\n🎱 Primera Edición · 2026`;
+    return msg;
+}
+
+// UI
+function updateAdminUI(){
+    const alive=gameState.participants.filter(p=>p.alive);
+    const elim=gameState.participants.filter(p=>!p.alive);
+    document.getElementById('aVivos').textContent=alive.length;
+    document.getElementById('aElim').textContent=elim.length;
+    document.getElementById('aSit').textContent=(gameState.eliminations||[]).length;
+    if(gameState.active)document.getElementById('initSection').style.display='none';
+    else document.getElementById('initSection').style.display='block';
+    if (gameState.score) {
+        document.getElementById('scoreCol').value = gameState.score.col;
+        document.getElementById('scoreGha').value = gameState.score.gha;
+    }
+    
+    renderSitGrid();
+    renderParticipants();
+}
+
+function actualizarMarcador() {
+    const col = parseInt(document.getElementById('scoreCol').value) || 0;
+    const gha = parseInt(document.getElementById('scoreGha').value) || 0;
+    socket.emit('updateScore', { col, gha });
+    showToast('✅ Marcador actualizado');
+}
+
+// Groups: each type of situation in sequence order
+const SIT_GROUPS = [
+    {icon:'🏴',label:'Saque de Esquina', ids:[1,8,15,16,23]},
+    {icon:'⚠️',label:'Falta', ids:[2,9,17,24]},
+    {icon:'🚩',label:'Fuera de Lugar', ids:[3,10,22]},
+    {icon:'🧤',label:'Saque de Meta', ids:[4,11,18,25]},
+    {icon:'📐',label:'Saque de Banda', ids:[5,12,19]},
+    {icon:'🎯',label:'Remate al Arco', ids:[6,13,20]},
+    {icon:'💨',label:'Remate Desviado', ids:[7,14,21]}
+];
+
+function renderSitGrid(){
+    const grid=document.getElementById('sitGrid');
+    let html='';
+    SIT_GROUPS.forEach(g=>{
+        const doneInGroup=g.ids.filter(id=>gameState.situacionesDone.includes(id));
+        const remaining=g.ids.filter(id=>!gameState.situacionesDone.includes(id));
+        const nextInGroup=remaining.length>0?remaining[0]:null;
+        const totalDone=doneInGroup.length;
+        const totalCount=g.ids.length;
+
+        html+=`<div class="sit-group">`;
+        html+=`<div class="sit-group-label"><span class="sit-group-icon">${g.icon}</span>${g.label}<span class="sit-group-count">${totalDone}/${totalCount}</span></div>`;
+
+        // Show done items (collapsed)
+        doneInGroup.forEach(id=>{
+            const s=SITUACIONES.find(x=>x.n===id);
+            const elim=(gameState.eliminations||[]).find(e=>e.num===id);
+            const elimName=elim?` → ❌ ${elim.participante}`:'';
+            html+=`<div class="sit-item done"><div class="sit-num">${s.n}</div><div class="sit-desc">${s.d}${elimName}</div><div class="sit-arrow">✓</div></div>`;
+        });
+
+        // Show next available (highlighted)
+        if(nextInGroup){
+            const s=SITUACIONES.find(x=>x.n===nextInGroup);
+            const lockClass = gameState.isSpinning ? 'locked' : 'next';
+            const lockIcon = gameState.isSpinning ? '⏳' : '▶';
+            const action = gameState.isSpinning ? '' : `onclick="activarSituacion(${s.n})"`;
+            html+=`<div class="sit-item ${lockClass}" ${action}><div class="sit-num">${s.n}</div><div class="sit-desc">${s.d}</div><div class="sit-arrow">${lockIcon}</div></div>`;
+        }
+
+        // If all done in group
+        if(remaining.length===0){
+            html+=`<div style="font-size:.65rem;color:var(--green);font-weight:700;padding:2px 8px;">✅ Completado</div>`;
+        }
+
+        html+=`</div>`;
+    });
+    grid.innerHTML=html;
+}
+
+let currentPartType = null;
+function openPartModal(type){
+    currentPartType = type;
+    document.getElementById('partTitle').textContent = type === 'vivos' ? 'Vivos' : 'Eliminados';
+    renderParticipants();
+    document.getElementById('partModal').classList.add('show');
+}
+function closePartModal(){
+    currentPartType = null;
+    document.getElementById('partModal').classList.remove('show');
+}
+function renderParticipants(){
+    if(!currentPartType) return;
+    const list = gameState.participants.filter(p => currentPartType === 'vivos' ? p.alive : !p.alive);
+    document.getElementById('partList').innerHTML = list.length === 0 ? '<div class="empty">No hay nadie aquí</div>' : 
+        list.map(p=>`<div class="p-item ${p.alive?'':'out'}"><div class="p-dot ${p.alive?'dot-alive':'dot-out'}"></div><span>${p.name}</span></div>`).join('');
+}
+
+function copiarMsg(){
+    navigator.clipboard.writeText(lastMsg).then(()=>showToast()).catch(()=>{
+        const ta=document.createElement('textarea');ta.value=lastMsg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast()
+    });
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent = msg || '✅ Copiado al portapapeles'; t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+function mostrarModal(t,d,fn){document.getElementById('mTitle').textContent=t;document.getElementById('mDesc').textContent=d;document.getElementById('mOk').onclick=fn;document.getElementById('modal').classList.add('show')}
+function cerrarModal(){document.getElementById('modal').classList.remove('show')}
+
+function confirmarReset(){
+    mostrarModal('¿Reiniciar todo?','Se borrará el juego completo.',()=>{
+        socket.emit('resetGame');
+        document.getElementById('sitGrid').innerHTML='';
+        lastMsg='';
+        cerrarModal();
+    });
+}
+</script>
+</body>
+</html>

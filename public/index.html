@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎱 Lotería Mundialista 2026</title>
+    <meta name="description" content="Lotería Mundialista 2026 — Colombia vs Ghana. ¡Que la suerte decida!">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --col-y:#FCD116; --col-b:#003893; --col-r:#CE1126;
+            --bg:#F0F2F8; --glass:rgba(255,255,255,0.65);
+            --glass-border:rgba(255,255,255,0.85); --glass-shadow:rgba(0,20,80,0.06);
+            --text:#1a1a2e; --text2:#5a5a7a; --text3:#9a9ab0;
+            --gold:#F5A623; --green:#22C55E; --red:#EF4444;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:'Inter',sans-serif;background:url('/bg_home.png') center bottom / cover no-repeat fixed;color:var(--text);min-height:100vh;overflow-x:hidden}
+        body.game-active{background:url('/bg_active.jpg') center bottom / cover no-repeat fixed;transition: background 0.5s ease;}
+        body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(0,0,0,0.15)}
+        .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:120px 14px 90px 14px}
+
+        /* DASHBOARD TOP */
+        .top-dashboard{position:fixed;top:14px;left:14px;right:14px;max-width:492px;margin:0 auto;z-index:90;padding:16px;border-radius:24px;margin-bottom:12px;background:rgba(255,255,255,0.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.9);box-shadow:0 12px 40px rgba(0,0,0,0.15)}
+        .dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+        .dash-titles h1{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--col-b);text-transform:uppercase;line-height:1.1;letter-spacing:0.5px}
+        .dash-titles .sub{font-size:0.65rem;font-weight:800;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+        .match-badge{padding:6px 10px;background:linear-gradient(135deg,var(--col-y),#e6b800);border-radius:12px;font-size:0.7rem;font-weight:900;color:#000;box-shadow:0 4px 12px rgba(252,209,22,0.3);text-align:center;white-space:nowrap}
+        .dash-stats{display:flex;gap:8px;justify-content:space-between}
+        .stat-pill{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.6);border-radius:14px;padding:10px 4px;border:1px solid rgba(255,255,255,0.9);box-shadow:0 4px 15px rgba(0,0,0,0.05)}
+        .stat-val{font-size:1.3rem;font-weight:900;color:var(--col-b);line-height:1}
+        .stat-lbl{font-size:0.55rem;font-weight:800;color:var(--text3);text-transform:uppercase;margin-top:4px;letter-spacing:1px}
+
+        /* CONNECTION */
+        .conn-bar{text-align:center;font-size:.65rem;color:white;font-weight:700;margin-bottom:16px;text-shadow:0 2px 4px rgba(0,0,0,0.5)}
+        .conn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+        /* GLASS */
+        .glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:20px;box-shadow:0 4px 24px var(--glass-shadow),0 1px 3px rgba(0,0,0,0.04);padding:18px;margin-bottom:14px}
+        .glass-label{font-size:.7rem;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+        /* STATUS BAR */
+        #sec-home{position:relative;min-height:calc(100vh - 180px)}
+        .status-bar-wrapper{position:fixed;bottom:75px;left:14px;right:14px;max-width:492px;margin:0 auto;z-index:90}
+        .status-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;text-align:left;border-radius:20px}
+        .status-icon{font-size:1.8rem;animation:pulse-icon 2s infinite}
+        @keyframes pulse-icon{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+        /* SECTIONS & NAV */
+        .section{display:none}.section.active{display:block;animation:fadeUp .3s ease}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .nav-bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.85);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,0.9);display:flex;padding:6px 10px 20px;max-width:520px;margin:0 auto;box-shadow:0 -2px 20px rgba(0,0,0,0.04)}
+        .nav-item{flex:1;text-align:center;padding:8px 4px;cursor:pointer;border-radius:12px;transition:all .2s;border:none;background:none;font-family:inherit}
+        .nav-item .nav-icon{font-size:1.2rem}.nav-item .nav-text{font-size:0.58rem;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+        .nav-item.active .nav-text{color:var(--col-b)}.nav-item.active{background:rgba(0,56,147,0.06)}
+
+        /* RANKING */
+        .rank-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:5px;background:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.7);transition:all .3s}
+        .rank-item.elim{opacity:0.35}
+        .rank-pos{width:24px;font-weight:900;font-size:.8rem;text-align:center;color:var(--text3)}
+        .rank-pos.gold{color:var(--col-y);text-shadow:0 0 6px rgba(252,209,22,0.4)}
+        .rank-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.75rem;flex-shrink:0}
+        .rank-name{font-weight:700;font-size:.82rem;flex:1}.rank-name.out{text-decoration:line-through;color:var(--text3)}
+        .rank-sit{font-size:.6rem;color:var(--text3);margin-top:1px}
+        .rank-badge{font-size:.58rem;font-weight:800;padding:3px 8px;border-radius:16px}
+        .badge-alive{background:rgba(34,197,94,0.12);color:var(--green)}.badge-out{background:rgba(239,68,68,0.1);color:var(--red)}
+
+        /* HISTORY */
+        .hist-item{padding:10px 14px;border-radius:12px;margin-bottom:6px;background:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.6);font-size:.78rem;display:flex;gap:10px;align-items:center}
+        .hist-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--col-r),#e01030);color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.7rem}
+        .hist-info{flex:1}.hist-name{font-weight:800;color:var(--text)}.hist-desc{font-size:.68rem;color:var(--text3);margin-top:1px}
+        .hist-time{font-size:.6rem;color:var(--text3);font-weight:700;white-space:nowrap}
+
+        /* BALOTERA */
+        .balotera-container{display:none;position:fixed;inset:0;z-index:9999;background:#000;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;}
+        .balotera-container.active{display:flex;animation:fadeIn .4s ease}
+        .balotera-bg{position:absolute;inset:0;background-size:cover;background-position:center bottom;z-index:1;opacity:0;transition:opacity 0.8s ease}
+        .balotera-bg.active{opacity:1}
+        .balotera-overlay-content{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;}
+        .glass-panel{background:rgba(255,255,255,0.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.9);border-radius:24px;padding:16px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,0.3);display:flex;flex-direction:column;align-items:center;text-align:center}
+        .var-phase{display:flex; flex-direction: column; width: 100%; background: transparent; border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;}
+        .var-phase.hidden{display:none}
+        .var-top { position: fixed; top: 60px; left: 0; right: 0; margin: 0 auto; width: 90%; max-width: 400px; background:rgba(255,255,255,0.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.9);border-radius:20px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,0.25);display:flex;flex-direction:column;align-items:center;text-align:center; }
+        .var-bottom { position: fixed; bottom: 40px; left: 0; right: 0; margin: 0 auto; width: 90%; max-width: 400px; background:rgba(255,255,255,0.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.9);border-radius:20px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,0.25);display:flex;flex-direction:column;align-items:center;text-align:center; }
+        .var-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:14px;background:linear-gradient(135deg,#1a1a2e,#2d2d4e);color:#00ff88;font-weight:900;font-size:.75rem;text-transform:uppercase;letter-spacing:2px;box-shadow:0 4px 20px rgba(0,0,0,0.2);animation:var-blink 1s ease infinite}
+        @keyframes var-blink{0%,100%{opacity:1}50%{opacity:.7}}
+        .var-badge .dot{width:8px;height:8px;border-radius:50%;background:#00ff88;animation:var-dot 0.6s ease infinite}
+        @keyframes var-dot{0%,100%{opacity:1}50%{opacity:.3}}
+        .var-text{font-size:.85rem;font-weight:700;color:var(--text2);margin-top:10px;animation:var-dots 1.5s ease infinite;margin-bottom:14px}
+        @keyframes var-dots{0%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'}}
+        .balotera-sit-badge{display:inline-block;padding:8px 20px;border-radius:14px;background:linear-gradient(135deg,var(--col-b),#0055cc);color:white;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;box-shadow:0 4px 12px rgba(0,56,147,0.3)}
+        .balotera-sit-desc{font-size:.95rem;font-weight:700;color:var(--text2);text-align:center;margin-top:6px;margin-bottom:12px;max-width:300px}
+        .slot-frame{width:100%;height:120px;position:relative;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.9);box-shadow:inset 0 4px 10px rgba(0,0,0,0.05);border:1px solid rgba(0,0,0,0.05)}
+        .slot-mask-top,.slot-mask-bot{position:absolute;left:0;right:0;height:60px;z-index:3;pointer-events:none}
+        .slot-mask-top{top:0;background:linear-gradient(to bottom,rgba(255,255,255,1) 10%,rgba(255,255,255,0))}
+        .slot-mask-bot{bottom:0;background:linear-gradient(to top,rgba(255,255,255,1) 10%,rgba(255,255,255,0))}
+        .slot-hot-zone{position:absolute;top:50%;left:8px;right:8px;height:50px;transform:translateY(-50%);z-index:2;border:3px solid var(--col-y);border-radius:12px;background:rgba(252,209,22,0.08);box-shadow:0 0 15px rgba(252,209,22,0.15)}
+        .slot-hot-arrow{position:absolute;top:50%;transform:translateY(-50%);width:0;height:0}
+        .slot-hot-arrow.left{left:-10px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid var(--col-y)}
+        .slot-hot-arrow.right{right:-10px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:12px solid var(--col-y)}
+        .slot-track{position:absolute;left:0;right:0;z-index:1;will-change:transform}
+        .slot-name{height:36px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:var(--text);padding:0 16px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.03)}
+        .slot-name.hot{font-size:1.15rem;font-weight:900;color:var(--col-b)}
+        .redcard-phase{display:none;animation:fadeIn .3s ease; position: fixed; bottom: 40px; left: 0; right: 0; margin: 0 auto; width: 90%; max-width: 380px; padding: 20px;}
+        .redcard-phase.show{display:flex}
+        .redcard-title{display:inline-block;padding:8px 20px;border-radius:12px;background:var(--col-r);color:white;font-size:1.1rem;font-weight:900;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;box-shadow:0 4px 12px rgba(206,17,38,0.4)}
+        .redcard-name{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--text);animation:name-pop .5s cubic-bezier(.175,.885,.32,1.275);line-height:1.1}
+        @keyframes name-pop{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+        .redcard-reason{font-size:.95rem;color:var(--text2);margin-top:4px;font-weight:700}
+        .redcard-remaining{font-size:.8rem;color:var(--col-b);font-weight:900;margin-top:6px}
+        .redcard-bar{height:4px;width:100%;border-radius:2px;margin:12px 0;background:linear-gradient(90deg,var(--col-y) 33%,var(--col-b) 33% 66%,var(--col-r) 66%)}
+        .redcard-close{padding:10px 24px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--col-b),#0050c0);color:white;font-family:inherit;font-weight:800;font-size:.8rem;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;box-shadow:0 6px 15px rgba(0,56,147,0.4);width:100%}
+        .redcard-timer{font-size:.65rem;color:var(--text2);margin-top:10px;font-weight:700}
+        .winner-overlay{display:none;position:fixed;inset:0;z-index:99999;background:rgba(240,242,248,0.97);backdrop-filter:blur(24px);align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px}
+        .winner-overlay.show{display:flex;animation:fadeIn .6s ease}
+        .winner-trophy{font-size:4.5rem;animation:bounce 1.5s ease infinite}
+        .winner-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:var(--col-b);text-transform:uppercase;letter-spacing:2px;margin-top:16px}
+        .winner-name{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,var(--col-y),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:6px}
+        .winner-sub{font-size:.85rem;color:var(--text2);font-weight:700;margin-top:6px}
+        .winner-close{margin-top:24px;padding:14px 32px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--col-y),#e6b800);color:#000;font-family:inherit;font-weight:900;font-size:.85rem;cursor:pointer;text-transform:uppercase;box-shadow:0 4px 15px rgba(252,209,22,0.3)}
+        
+        .gol-overlay{display:none;position:fixed;inset:0;z-index:999999;background:url('/bg_gol.png') center / cover no-repeat;animation:golPop .6s cubic-bezier(.175,.885,.32,1.275)}
+        .gol-overlay.show{display:block}
+        @keyframes golPop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+        @media(max-width:360px){.slot-frame{width:260px;height:260px}}
+    </style>
+</head>
+<body>
+<div class="gol-overlay" id="golOverlay"></div>
+<div class="app">
+    <div class="top-dashboard">
+        <div class="dash-top">
+            <div class="dash-titles">
+                <h1>Lotería Mundialista</h1>
+                <div class="sub">Copa del Mundo 2026</div>
+            </div>
+            <div class="match-badge" id="matchScore">🇨🇴 COL vs GHA 🇬🇭</div>
+        </div>
+        <div class="dash-stats">
+            <div class="stat-pill"><div class="stat-val" id="sVivos">25</div><div class="stat-lbl">Vivos</div></div>
+            <div class="stat-pill"><div class="stat-val" id="sElim">0</div><div class="stat-lbl">Eliminados</div></div>
+            <div class="stat-pill"><div class="stat-val" id="sSit">0</div><div class="stat-lbl">Situación</div></div>
+        </div>
+    </div>
+
+    <div class="conn-bar">
+        <span class="conn-dot" id="connDot" style="background:var(--red);box-shadow:0 0 8px var(--red)"></span>
+        <span id="connText">Conectando...</span>
+    </div>
+
+    <div id="sec-home" class="section active">
+        <div class="status-bar-wrapper">
+            <div id="gameStatus"></div>
+        </div>
+    </div>
+
+    <div id="sec-ranking" class="section">
+        <div class="glass">
+            <div class="glass-label">🏆 Ranking de Participantes</div>
+            <div id="rankList"></div>
+        </div>
+    </div>
+
+    <div id="sec-history" class="section">
+        <div class="glass">
+            <div class="glass-label">📜 Historial de Eliminaciones</div>
+            <div id="histList"></div>
+            <div id="histEmpty" class="empty"><p>Aún no hay eliminaciones</p></div>
+        </div>
+    </div>
+
+    <div class="nav-bottom">
+        <button class="nav-item active" onclick="goSec('home',this)"><div class="nav-icon">🏟️</div><div class="nav-text">Inicio</div></button>
+        <button class="nav-item" onclick="goSec('ranking',this)"><div class="nav-icon">🏆</div><div class="nav-text">Ranking</div></button>
+        <button class="nav-item" onclick="goSec('history',this)"><div class="nav-icon">📜</div><div class="nav-text">Historial</div></button>
+    </div>
+</div>
+
+<!-- BALOTERA OVERLAY -->
+<div class="balotera-container" id="rouletteOverlay">
+    <div class="balotera-bg" id="baloteraBgVar" style="background-image: url('/bg_var.png');"></div>
+    <div class="balotera-bg" id="baloteraBgRed" style="background-image: url('/bg_redcard.png');"></div>
+    
+    <div class="balotera-overlay-content">
+        <div class="var-phase" id="varPhase" style="width:100%; max-width:400px; padding:60px 0 40px 0">
+            <div class="var-top">
+                <div class="var-badge"><span class="dot"></span> REVISANDO EL VAR</div>
+                <div class="var-text" id="varText">Georgie analiza la jugada...</div>
+            </div>
+            
+            <div class="var-bottom">
+                <div class="balotera-sit-badge" id="rouletteSitBadge">Situación #1</div>
+                <div class="balotera-sit-desc" id="rouletteSitDesc"></div>
+                <div class="slot-frame">
+                    <div class="slot-mask-top"></div>
+                    <div class="slot-mask-bot"></div>
+                    <div class="slot-hot-zone">
+                        <div class="slot-hot-arrow left"></div>
+                        <div class="slot-hot-arrow right"></div>
+                    </div>
+                    <div class="slot-track" id="slotTrack"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="redcard-phase glass-panel" id="redcardPhase">
+            <div class="redcard-title">🟥 ¡Tarjeta Roja!</div>
+            <div class="redcard-name" id="revealName"></div>
+            <div class="redcard-reason" id="revealReason"></div>
+            <div class="redcard-bar"></div>
+            <div class="redcard-remaining" id="revealRemaining"></div>
+            <div style="margin-top:16px; width:100%">
+                <button class="redcard-close" onclick="closeRoulette()">Continuar ⚽</button>
+            </div>
+            <div class="redcard-timer" id="autoCloseLabel"></div>
+        </div>
+    </div>
+</div>
+
+<div class="winner-overlay" id="winnerOverlay">
+    <div class="winner-trophy">🏆👑🏆</div>
+    <div class="winner-title">Gran Campeón</div>
+    <div class="winner-name" id="winnerName"></div>
+    <div class="winner-sub">Lotería Mundialista 2026 🇨🇴</div>
+    <button class="winner-close" onclick="document.getElementById('winnerOverlay').classList.remove('show')">🎉 Cerrar</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const PARTICIPANTES = ['Jorge M','Jhon J','Tato','JK','Juanpa','Gina','Sharon','Catalina','Javier','Pipe','Cesar','Alejo','Santi','Carlitos','Clarita','Mao','Yuyu','Matías','Cuñado','Jaime','Gaby','Lauris','Alexandra','Juan Cami','Juanes'];
+const WHEEL_COLORS = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9','#F8C471','#82E0AA','#F1948A','#AED6F1','#A3E4D7','#FAD7A0','#D2B4DE','#A9CCE3','#A9DFBF','#F5CBA7','#D5F5E3','#FADBD8','#D6EAF8','#E8DAEF','#FCF3CF'];
+
+let gameState = { active:false, participants:[], eliminations:[], situacionesDone:[] };
+let isSpinning = false;
+let autoCloseTimer, autoCountdown;
+
+const socket = io();
+socket.on('connect', () => {
+    document.getElementById('connDot').style.background = 'var(--green)';
+    document.getElementById('connDot').style.boxShadow = '0 0 8px var(--green)';
+    document.getElementById('connText').textContent = 'Conectado';
+});
+socket.on('disconnect', () => {
+    document.getElementById('connDot').style.background = 'var(--red)';
+    document.getElementById('connDot').style.boxShadow = '0 0 8px var(--red)';
+    document.getElementById('connText').textContent = 'Reconectando...';
+});
+
+socket.on('gameState', (state) => {
+    gameState = state;
+    updateUI();
+});
+
+socket.on('spin', (data) => {
+    if (!isSpinning) playSpin(data);
+});
+
+socket.on('winner', (data) => {
+    setTimeout(() => {
+        document.getElementById('winnerName').textContent = data.name;
+        document.getElementById('winnerOverlay').classList.add('show');
+        launchConfetti();
+    }, 8500);
+});
+
+// ═══ NAV ═══
+function goSec(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    btn.classList.add('active');
+}
+
+let lastColScore = -1;
+
+// ═══ UI ═══
+function updateUI() {
+    const alive = gameState.participants.filter(p => p.alive);
+    const elim = gameState.participants.filter(p => !p.alive);
+    document.getElementById('sVivos').textContent = alive.length;
+    document.getElementById('sElim').textContent = elim.length;
+    document.getElementById('sSit').textContent = (gameState.eliminations || []).length;
+    if (gameState.score) {
+        if (typeof gameState.score === 'string') {
+            document.getElementById('matchScore').textContent = gameState.score;
+        } else {
+            document.getElementById('matchScore').textContent = `🇨🇴 COL ${gameState.score.col} - ${gameState.score.gha} GHA 🇬🇭`;
+            
+            if (lastColScore !== -1 && gameState.score.col > lastColScore) {
+                const overlay = document.getElementById('golOverlay');
+                overlay.classList.add('show');
+                setTimeout(() => overlay.classList.remove('show'), 6000);
+                launchConfetti();
+                setTimeout(launchConfetti, 1000);
+                setTimeout(launchConfetti, 2000);
+            }
+            lastColScore = gameState.score.col;
+        }
+    }
+    
+    if (gameState.active) {
+        document.body.classList.add('game-active');
+    } else {
+        document.body.classList.remove('game-active');
+    }
+
+    renderStatus(alive, elim);
+    renderRanking(alive, elim);
+    renderHistory();
+}
+
+function renderStatus(alive, elim) {
+    const el = document.getElementById('gameStatus');
+    if (!gameState.active) {
+        el.innerHTML = `<div class="glass status-bar" style="justify-content:center"><div class="status-icon">⏳</div><div style="margin-left:12px"><h2 style="font-size:1rem;color:var(--text)">Esperando inicio</h2><p style="font-size:.7rem;color:var(--text2)">El juego está por comenzar...</p></div></div>`;
+        return;
+    }
+    if (alive.length === 1) {
+        el.innerHTML = `<div class="glass status-bar" style="justify-content:center;flex-direction:column;text-align:center"><div style="font-size:2.5rem">🏆</div><div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:var(--col-b);margin-top:4px">¡TENEMOS CAMPEÓN!</div><div style="font-size:1.3rem;font-weight:900;color:var(--gold)">${alive[0].name}</div></div>`;
+        return;
+    }
+
+    const last = gameState.eliminations && gameState.eliminations.length > 0 ? gameState.eliminations[gameState.eliminations.length - 1] : null;
+    
+    let leftHtml = `<div class="status-icon">⚽</div><div style="flex:1; margin:0 12px"><div style="font-size:.9rem;font-weight:800;color:var(--col-b)">Lotería en curso</div><div style="font-size:.7rem;color:var(--text2);font-weight:600">${alive.length} siguen con vida</div></div>`;
+    
+    let rightHtml = last 
+        ? `<div style="text-align:right;background:rgba(239,68,68,0.1);padding:6px 10px;border-radius:12px;border:1px solid rgba(239,68,68,0.15)"><div style="font-size:.55rem;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:1px">Última salida</div><div style="font-size:.8rem;font-weight:900;color:var(--text)">❌ ${last.participante}</div></div>`
+        : `<div style="text-align:right;background:rgba(252,209,22,0.15);padding:6px 10px;border-radius:12px"><div style="font-size:.65rem;font-weight:800;color:var(--text2)">Esperando primera<br>situación...</div></div>`;
+
+    el.innerHTML = `<div class="glass status-bar">${leftHtml}${rightHtml}</div>`;
+}
+
+function renderRanking(alive, elim) {
+    const list = document.getElementById('rankList');
+    let html = '';
+    alive.forEach((p,i) => {
+        const c = WHEEL_COLORS[PARTICIPANTES.indexOf(p.name) % WHEEL_COLORS.length];
+        html += `<div class="rank-item"><div class="rank-pos ${alive.length<=3?'gold':''}">${alive.length<=3&&i===0?'👑':'🍀'}</div><div class="rank-avatar" style="background:${c}30;color:${c};border:2px solid ${c}">${p.name.charAt(0)}</div><div style="flex:1"><div class="rank-name">${p.name}</div></div><span class="rank-badge badge-alive">VIVO</span></div>`;
+    });
+    list.innerHTML = html || '<div class="empty"><p>El juego aún no ha comenzado</p></div>';
+}
+
+function renderHistory() {
+    const list = document.getElementById('histList');
+    const empty = document.getElementById('histEmpty');
+    const elims = gameState.eliminations || [];
+    if (elims.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    list.innerHTML = [...elims].reverse().map(e => `<div class="hist-item"><div class="hist-num">${e.num}</div><div class="hist-info"><div class="hist-name">❌ ${e.participante}</div><div class="hist-desc">${e.desc}</div></div><div class="hist-time">${e.time||''}</div></div>`).join('');
+}
+
+// ═══ BALOTERA (Slot Machine) ═══
+const VAR_MESSAGES = [
+    'Georgie analiza la jugada...',
+    '🖥️ Revisando la repetición...',
+    '🔍 Verificando con el VAR...',
+    '📡 Consultando la sala VAR...',
+    '⚖️ Decisión en proceso...',
+    '🎯 Confirmando resultado...'
+];
+
+function playSpin(data) {
+    if (isSpinning) return;
+    isSpinning = true;
+    const overlay = document.getElementById('rouletteOverlay');
+    const varPhase = document.getElementById('varPhase');
+    const redcardPhase = document.getElementById('redcardPhase');
+    const bgVar = document.getElementById('baloteraBgVar');
+    const bgRed = document.getElementById('baloteraBgRed');
+
+    // Reset phases and backgrounds
+    varPhase.classList.remove('hidden');
+    redcardPhase.classList.remove('show');
+    bgRed.classList.remove('active');
+    bgVar.classList.add('active');
+
+    document.getElementById('rouletteSitBadge').textContent = `Situación #${data.situacionNum}`;
+    document.getElementById('rouletteSitDesc').textContent = data.situacionDesc;
+    overlay.classList.add('active');
+
+    // Animate VAR messages
+    let msgIdx = 0;
+    const varTextEl = document.getElementById('varText');
+    const varMsgInterval = setInterval(() => {
+        msgIdx = (msgIdx + 1) % VAR_MESSAGES.length;
+        varTextEl.textContent = VAR_MESSAGES[msgIdx];
+    }, 1200);
+
+    const alive = data.aliveNames;
+    const targetName = data.eliminado;
+    const targetIdx = alive.indexOf(targetName);
+    if (targetIdx < 0) { isSpinning=false; overlay.classList.remove('active'); clearInterval(varMsgInterval); return; }
+
+    // Build the slot track
+    const ITEM_H = 36;
+    const VISIBLE = 3;
+    const REPEATS = 6;
+
+    let names = [];
+    for (let r = 0; r < REPEATS; r++) {
+        let shuffled = [...alive].sort(() => Math.random() - 0.5);
+        names = names.concat(shuffled);
+    }
+    const centerOffset = Math.floor(VISIBLE / 2);
+    let finalSeq = [...alive].sort(() => Math.random() - 0.5);
+    finalSeq = finalSeq.filter(nm => nm !== targetName);
+    let ending = finalSeq.slice(0, centerOffset);
+    ending.push(targetName);
+    ending = ending.concat(finalSeq.slice(centerOffset, centerOffset + (VISIBLE - centerOffset - 1)));
+    names = names.concat(ending);
+
+    const targetPos = names.length - (VISIBLE - centerOffset);
+
+    const track = document.getElementById('slotTrack');
+    const colors = WHEEL_COLORS;
+    track.innerHTML = names.map((nm, i) => {
+        const ci = PARTICIPANTES.indexOf(nm);
+        const bg = colors[ci >= 0 ? ci % colors.length : i % colors.length];
+        return `<div class="slot-name" style="background:${bg}18;border-left:4px solid ${bg}">${nm}</div>`;
+    }).join('');
+
+    const frameH = 120;
+    const endY = -(targetPos * ITEM_H - frameH / 2 + ITEM_H / 2);
+
+    track.style.transition = 'none';
+    track.style.transform = `translateY(0px)`;
+
+    setTimeout(() => {
+        track.style.transition = `transform 5.5s cubic-bezier(0.15, 0.85, 0.25, 1)`;
+        track.style.transform = `translateY(${endY}px)`;
+    }, 300);
+
+    // After slot stops → transition to Red Card phase
+    setTimeout(() => {
+        clearInterval(varMsgInterval);
+
+        // Highlight the winner in the slot
+        const slotNames = track.querySelectorAll('.slot-name');
+        if (slotNames[targetPos]) {
+            slotNames[targetPos].classList.add('hot');
+            slotNames[targetPos].style.background = 'rgba(252,209,22,0.15)';
+            slotNames[targetPos].style.borderLeft = '4px solid var(--col-y)';
+        }
+
+        // Brief pause then switch to Red Card phase and background
+        setTimeout(() => {
+            bgVar.classList.remove('active');
+            bgRed.classList.add('active');
+            varPhase.classList.add('hidden');
+            redcardPhase.classList.add('show');
+
+            document.getElementById('revealName').textContent = targetName;
+            document.getElementById('revealReason').textContent = data.situacionDesc;
+            document.getElementById('revealRemaining').textContent = `🔥 Quedan ${data.remaining} de 25`;
+
+            // Start auto-close countdown (10 seconds)
+            if (autoCloseTimer) clearTimeout(autoCloseTimer);
+            if (autoCountdown) clearInterval(autoCountdown);
+            let secondsLeft = 10;
+            const label = document.getElementById('autoCloseLabel');
+            label.textContent = `Se cierra en ${secondsLeft}s`;
+            autoCountdown = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft > 0) {
+                    label.textContent = `Se cierra en ${secondsLeft}s`;
+                } else {
+                    clearInterval(autoCountdown);
+                    label.textContent = '';
+                }
+            }, 1000);
+            autoCloseTimer = setTimeout(() => closeRoulette(), 10000);
+        }, 800);
+    }, 6200);
+}
+
+function closeRoulette() {
+    if (autoCloseTimer) { clearTimeout(autoCloseTimer); autoCloseTimer = null; }
+    if (autoCountdown) { clearInterval(autoCountdown); autoCountdown = null; }
+    document.getElementById('autoCloseLabel').textContent = '';
+    document.getElementById('rouletteOverlay').classList.remove('active');
+    document.getElementById('redcardPhase').classList.remove('show');
+    document.getElementById('varPhase').classList.remove('hidden');
+    isSpinning = false;
+}
+
+// CONFETTI
+function launchConfetti() {
+    const colors=['#FCD116','#003893','#CE1126','#FFD700','#22C55E','#FF6B6B','#4ECDC4'];
+    for(let i=0;i<80;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.5?'50%':'2px'};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*2}s`;document.body.appendChild(el);setTimeout(()=>el.remove(),6000)}
+}
+</script>
+</body>
+</html>

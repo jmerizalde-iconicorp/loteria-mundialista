@@ -1,0 +1,13 @@
+{
+  "name": "loteria-mundialista",
+  "version": "1.0.0",
+  "description": "Lotería Mundialista 2026 - Colombia vs Ghana",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "socket.io": "^4.7.5"
+  }
+}
