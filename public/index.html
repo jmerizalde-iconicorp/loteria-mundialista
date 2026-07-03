@@ -101,8 +101,8 @@
         .slot-hot-arrow.left{left:-10px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid var(--col-y)}
         .slot-hot-arrow.right{right:-10px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:12px solid var(--col-y)}
         .slot-track{position:absolute;left:0;right:0;z-index:1;will-change:transform}
-        .slot-name{height:36px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:var(--text);padding:0 16px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.03)}
-        .slot-name.hot{font-size:1.15rem;font-weight:900;color:var(--col-b)}
+        .slot-name{height:36px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--text);padding:0 16px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.03);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .slot-name.hot{font-size:20px;font-weight:900;color:var(--col-b)}
         .redcard-phase{display:none;animation:fadeIn .3s ease; position: fixed; bottom: 40px; left: 0; right: 0; margin: 0 auto; width: 90%; max-width: 380px; padding: 20px;}
         .redcard-phase.show{display:flex}
         .redcard-title{display:inline-block;padding:8px 20px;border-radius:12px;background:var(--col-r);color:white;font-size:1.1rem;font-weight:900;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;box-shadow:0 4px 12px rgba(206,17,38,0.4)}
@@ -124,8 +124,6 @@
         .gol-overlay{display:none;position:fixed;inset:0;z-index:999999;background:url('/bg_gol.png') center / cover no-repeat;animation:golPop .6s cubic-bezier(.175,.885,.32,1.275)}
         .gol-overlay.show{display:block}
         @keyframes golPop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
-
-        @media(max-width:360px){.slot-frame{width:260px;height:260px}}
     </style>
 </head>
 <body>
